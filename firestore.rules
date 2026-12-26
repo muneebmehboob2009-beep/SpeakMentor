@@ -1,0 +1,156 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidSavedQa(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.question is string && data.question.size() >= 1 && data.question.size() <= 1000 &&
+             data.bestAnswer is string && data.bestAnswer.size() <= 4000 &&
+             data.topic is string && data.topic.size() <= 120 &&
+             data.source in ['CHAT', 'URDU_COACH', 'MANUAL', 'TOPIC_RESEARCH'] &&
+             data.notes is string && data.notes.size() <= 1000 &&
+             data.urduSource is string && data.urduSource.size() <= 1000 &&
+             data.practiceCount is int && data.practiceCount >= 0 && data.practiceCount <= 100000 &&
+             data.lastScore is int && data.lastScore >= 0 && data.lastScore <= 10 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSession(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             data.mode in ['MOCK_INTERVIEW', 'TOPIC_RESEARCH', 'SAVED_QUIZ', 'URDU_COACH', 'BEST_ANSWER'] &&
+             data.topic is string && data.topic.size() <= 120 &&
+             data.questionCount is int && data.questionCount >= 0 && data.questionCount <= 10000 &&
+             data.averageScore is int && data.averageScore >= 0 && data.averageScore <= 10 &&
+             data.summary is string && data.summary.size() <= 2000 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMessage(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.role in ['USER', 'TEACHER', 'SYSTEM'] &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 8000 &&
+             data.correctedText is string && data.correctedText.size() <= 4000 &&
+             data.mistakes is list && data.mistakes.size() <= 15 &&
+             (data.mistakes.size() == 0 || data.mistakes[0] is string) &&
+             data.improvementTip is string && data.improvementTip.size() <= 2000 &&
+             data.bestAnswer is string && data.bestAnswer.size() <= 4000 &&
+             data.nextQuestion is string && data.nextQuestion.size() <= 1500 &&
+             data.urduTranslation is string && data.urduTranslation.size() <= 4000 &&
+             data.score is int && data.score >= 0 && data.score <= 10 &&
+             data.groundingSources is list && data.groundingSources.size() <= 10 &&
+             (data.groundingSources.size() == 0 || data.groundingSources[0] is string) &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    match /users/{userId}/saved_qa/{qaId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(qaId);
+      allow create: if isOwner(userId) &&
+                       isValidId(qaId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'question', 'bestAnswer', 'topic', 'source',
+                         'notes', 'urduSource', 'practiceCount', 'lastScore',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'question', 'bestAnswer', 'topic', 'source',
+                         'notes', 'urduSource', 'practiceCount', 'lastScore',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidSavedQa(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(qaId) &&
+                       isValidSavedQa(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'question', 'bestAnswer', 'topic', 'source', 'notes',
+                         'urduSource', 'practiceCount', 'lastScore', 'updatedAt'
+                       ]);
+      allow delete: if isOwner(userId) && isValidId(qaId);
+    }
+
+    match /users/{userId}/sessions/{sessionId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(sessionId);
+      allow create: if isOwner(userId) &&
+                       isValidId(sessionId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'title', 'mode', 'topic', 'questionCount',
+                         'averageScore', 'summary', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'mode', 'topic', 'questionCount',
+                         'averageScore', 'summary', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidSession(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(sessionId) &&
+                       isValidSession(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'mode', 'topic', 'questionCount',
+                         'averageScore', 'summary', 'updatedAt'
+                       ]);
+      allow delete: if isOwner(userId) && isValidId(sessionId);
+
+      match /messages/{messageId} {
+        allow list: if isOwner(userId) && isValidId(sessionId);
+        allow get: if isOwner(userId) && isValidId(sessionId) && isValidId(messageId);
+        allow create: if isOwner(userId) &&
+                         isValidId(sessionId) &&
+                         isValidId(messageId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'role', 'text', 'correctedText', 'mistakes',
+                           'improvementTip', 'bestAnswer', 'nextQuestion',
+                           'urduTranslation', 'score', 'groundingSources', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'role', 'text', 'correctedText', 'mistakes',
+                           'improvementTip', 'bestAnswer', 'nextQuestion',
+                           'urduTranslation', 'score', 'groundingSources', 'createdAt'
+                         ]) &&
+                         isValidMessage(incoming());
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(sessionId) && isValidId(messageId);
+      }
+    }
+  }
+}

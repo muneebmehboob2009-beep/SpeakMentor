@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<resources>
+    <string name="firestore_database_id" translatable="false">ai-studio-android-intervie-e3dde463-691c-468d-a1dd-1571e35dfc88</string>
+    <string name="recaptcha_site_key" translatable="false">6Le3qVEuAAAAAM296KMjJqlb1WsgUVi9lISMnhsf</string>
+</resources>

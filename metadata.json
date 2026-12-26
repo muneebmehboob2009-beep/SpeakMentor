@@ -1,0 +1,6 @@
+{
+  "name": "SpeakMentor",
+  "description": "AI-powered English interview coach and chat board with mistake correction, topic research via Google Search, Urdu-to-English conversion, voice conversations, and saved Q&A history.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,64 @@
+<resources>
+    <string name="app_name">SpeakMentor</string>
+    <string name="nav_coach">Coach</string>
+    <string name="nav_bank">Q&amp;A Bank</string>
+    <string name="nav_history">History</string>
+
+    <string name="auth_title">SpeakMentor</string>
+    <string name="auth_subtitle">Your personal English interview teacher &amp; conversation coach</string>
+    <string name="auth_feature_mistakes">Mistake correction &amp; natural English rewrites</string>
+    <string name="auth_feature_research">Live topic research grounded in Google Search</string>
+    <string name="auth_feature_urdu">Urdu &amp; Roman Urdu to interview English</string>
+    <string name="auth_feature_bank">Save Q&amp;As and get quizzed anytime</string>
+    <string name="auth_sign_in_button">Sign in with Google</string>
+    <string name="auth_sign_in_note">Sign in to securely save your Q&amp;A bank and interview history across sessions.</string>
+
+    <string name="mode_interview">Interview</string>
+    <string name="mode_research">Topic Research</string>
+    <string name="mode_best_answer">Best Answer</string>
+    <string name="mode_urdu">Urdu → English</string>
+    <string name="mode_quiz">Saved Quiz</string>
+
+    <string name="hint_interview">Type your answer or ask your teacher…</string>
+    <string name="hint_research">Enter a topic to research (e.g. Pakistan)…</string>
+    <string name="hint_best_answer">Enter a question &amp; your interest…</string>
+    <string name="hint_urdu">Write or speak Urdu / Roman Urdu…</string>
+    <string name="hint_quiz">Answer the saved interview question…</string>
+
+    <string name="action_send">Send</string>
+    <string name="action_mic">Record voice answer</string>
+    <string name="action_stop_transcribe">Stop &amp; transcribe</string>
+    <string name="action_cancel_recording">Cancel recording</string>
+    <string name="action_save_qa">Save Q&amp;A</string>
+    <string name="action_saved">Saved</string>
+    <string name="action_listen">Listen aloud</string>
+    <string name="action_stop_speaking">Stop speaking</string>
+    <string name="action_new_session">New chat</string>
+    <string name="action_settings">Coach settings</string>
+    <string name="action_sign_out">Sign out</string>
+    <string name="action_quiz_all">Quiz All Saved Questions</string>
+    <string name="action_add_qa">Add Q&amp;A</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_practice">Practice</string>
+
+    <string name="label_deep_thinking">High Thinking</string>
+    <string name="label_voice_replies">Voice Replies</string>
+    <string name="label_mistakes_found">Mistakes to Fix</string>
+    <string name="label_improvement_tip">Teacher’s Tip</string>
+    <string name="label_better_english">Better Natural English</string>
+    <string name="label_next_question">Next Interview Question</string>
+    <string name="label_search_sources">Google Search Sources</string>
+    <string name="label_urdu_note">Urdu Meaning</string>
+    <string name="label_recording">Listening… speak English or Urdu</string>
+    <string name="label_transcribing">Transcribing your voice…</string>
+    <string name="label_thinking">Teacher is thinking deeply…</string>
+
+    <string name="bank_empty_title">Your Q&amp;A Bank is empty</string>
+    <string name="bank_empty_tip">Save answers directly from your Coach chat, or tap + to add your own interview questions to practice later.</string>
+    <string name="history_empty_title">No practice history yet</string>
+    <string name="history_empty_tip">Start a mock interview, research a topic, or translate an Urdu answer to build your permanent study history.</string>
+</resources>

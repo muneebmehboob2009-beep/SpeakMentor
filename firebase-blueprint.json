@@ -1,0 +1,74 @@
+{
+  "entities": {
+    "SavedQa": {
+      "title": "Saved Q&A Entry",
+      "description": "A user-authored or AI-coached interview question and model answer stored durably for future quiz sessions.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "question": { "type": "string", "description": "The interview question text (1..1000 chars)." },
+        "bestAnswer": { "type": "string", "description": "The polished English model answer (0..4000 chars)." },
+        "topic": { "type": "string", "description": "Topic tag such as Pakistan, General, or Social Media (0..120 chars)." },
+        "source": { "type": "string", "enum": ["CHAT", "URDU_COACH", "MANUAL", "TOPIC_RESEARCH"] },
+        "notes": { "type": "string", "description": "Teacher feedback or personal interest notes (0..1000 chars)." },
+        "urduSource": { "type": "string", "description": "Original Urdu or Roman Urdu thought (0..1000 chars)." },
+        "practiceCount": { "type": "integer", "description": "Number of times this question has been practiced." },
+        "lastScore": { "type": "integer", "description": "Most recent score from 0 to 10." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "question", "bestAnswer", "topic", "source", "notes", "urduSource", "practiceCount", "lastScore", "createdAt", "updatedAt"]
+    },
+    "InterviewSession": {
+      "title": "Interview Session",
+      "description": "A saved coaching, mock interview, topic research, or quiz conversation session.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "title": { "type": "string", "description": "Session display title (1..160 chars)." },
+        "mode": { "type": "string", "enum": ["MOCK_INTERVIEW", "TOPIC_RESEARCH", "SAVED_QUIZ", "URDU_COACH", "BEST_ANSWER"] },
+        "topic": { "type": "string", "description": "Session topic (0..120 chars)." },
+        "questionCount": { "type": "integer", "description": "Number of turns/questions answered." },
+        "averageScore": { "type": "integer", "description": "Average feedback score 0..10." },
+        "summary": { "type": "string", "description": "Short session summary (0..2000 chars)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "title", "mode", "topic", "questionCount", "averageScore", "summary", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "Chat Message",
+      "description": "An individual message inside a practice session with optional structured teacher feedback.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "role": { "type": "string", "enum": ["USER", "TEACHER", "SYSTEM"] },
+        "text": { "type": "string", "description": "Primary message text (1..8000 chars)." },
+        "correctedText": { "type": "string", "description": "Corrected version of user answer (0..4000 chars)." },
+        "mistakes": { "type": "array", "description": "Bounded list of specific mistakes found (max 15)." },
+        "improvementTip": { "type": "string", "description": "Actionable improvement guidance (0..2000 chars)." },
+        "bestAnswer": { "type": "string", "description": "Suggested model answer (0..4000 chars)." },
+        "nextQuestion": { "type": "string", "description": "Follow-up interview question (0..1500 chars)." },
+        "urduTranslation": { "type": "string", "description": "Optional Urdu meaning/explanation (0..4000 chars)." },
+        "score": { "type": "integer", "description": "Score 0..10 (0 means ungraded)." },
+        "groundingSources": { "type": "array", "description": "Bounded list of Google Search source strings formatted as title|url (max 10)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "role", "text", "correctedText", "mistakes", "improvementTip", "bestAnswer", "nextQuestion", "urduTranslation", "score", "groundingSources", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/saved_qa/{qaId}": {
+      "schema": { "$ref": "#/entities/SavedQa" },
+      "description": "User-isolated Q&A bank persisted across sessions."
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/InterviewSession" },
+      "description": "User-isolated interview and coaching session metadata."
+    },
+    "/users/{userId}/sessions/{sessionId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Append-only chat board messages and structured teacher feedback for a session."
+    }
+  }
+}
