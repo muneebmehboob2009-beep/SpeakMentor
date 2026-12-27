@@ -11,7 +11,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
 
     steps:
       - name: Check out repository
@@ -23,21 +23,25 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Accept Android SDK licenses and ensure SDK tools
+      - name: Prepare Android SDK and licenses
+        shell: bash
         run: |
+          set +o pipefail
           SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
-          echo "Using ANDROID_HOME=$SDK_ROOT"
-          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
-          if [ ! -x "$SDKMANAGER" ]; then
-            SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1)"
+          if [ -z "$SDK_ROOT" ]; then
+            echo "ERROR: ANDROID_HOME is not set"
+            exit 1
           fi
-          echo "Using sdkmanager=$SDKMANAGER"
-          yes | "$SDKMANAGER" --licenses > /dev/null || true
-          "$SDKMANAGER" --install "platform-tools" "platforms;android-36" > /dev/null || true
-          "$SDKMANAGER" --install "platforms;android-37.0" > /dev/null || \
-          "$SDKMANAGER" --install "platforms;android-37" > /dev/null || true
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort | tail -n 1)"
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+            "$SDKMANAGER" --install "platform-tools" > /dev/null 2>&1 || true
+          fi
+          echo "Installed platforms:"
+          ls -1 "$SDK_ROOT/platforms" || true
 
-      - name: Ensure .env and debug keystore exist
+      - name: Prepare .env and debug keystore
+        shell: bash
         run: |
           if [ ! -f .env ] && [ -f .env.example ]; then
             cp .env.example .env
@@ -47,15 +51,12 @@ jobs:
           elif [ ! -f debug.keystore ]; then
             keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           fi
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Make gradlew executable
-        run: chmod +x gradlew
+          ls -l debug.keystore
 
       - name: Build Debug APK
+        shell: bash
         run: |
+          chmod +x gradlew
           ./gradlew :app:assembleDebug \
             --no-daemon \
             --no-configuration-cache \
